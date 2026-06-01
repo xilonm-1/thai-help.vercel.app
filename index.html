@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="คำนวณสิทธิโครงการไทยช่วยไทย พลัส (60/40) ง่ายๆ ไม่ต้องงงอีกต่อไป">
+<title>ไทยช่วยไทย พลัส — คำนวณสิทธิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --thai-red: #C0392B;
+    --thai-blue: #1A3A6E;
+    --thai-gold: #F4A800;
+    --thai-green: #1B7A4A;
+    --thai-light: #FDF8F0;
+    --thai-white: #FFFFFF;
+    --bg: #F5F0E8;
+    --card-bg: #FFFFFF;
+    --text-primary: #1A1A2E;
+    --text-secondary: #5A5A72;
+    --text-muted: #9090A8;
+    --border: #E2D9CC;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--thai-blue);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(26,58,110,0.25);
+  }
+  .header-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-flag {
+    display: flex;
+    flex-direction: column;
+    width: 32px;
+    height: 22px;
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .logo-flag span {
+    flex: 1;
+  }
+  .logo-flag span:nth-child(1) { background: var(--thai-red); }
+  .logo-flag span:nth-child(2) { background: white; }
+  .logo-flag span:nth-child(3) { background: var(--thai-blue); flex: 2; }
+  .logo-flag span:nth-child(4) { background: white; }
+  .logo-flag span:nth-child(5) { background: var(--thai-red); }
+  .header-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: white;
+  }
+  .header-subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 400;
+  }
+  .header-badge {
+    background: var(--thai-gold);
+    color: #4A2800;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ===== NAV ===== */
+  .nav-bar {
+    background: rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    font-family: inherit;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.9); }
+  .nav-tab.active {
+    color: white;
+    border-bottom-color: var(--thai-gold);
+  }
+
+  /* ===== MAIN ===== */
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== HERO BANNER ===== */
+  .hero-banner {
+    background: linear-gradient(135deg, var(--thai-blue) 0%, #2A5298 100%);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: 40px;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(244,168,0,0.25);
+    border: 1px solid rgba(244,168,0,0.4);
+    color: var(--thai-gold);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .hero-banner h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .hero-banner p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .hero-stat-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--thai-gold);
+    display: block;
+  }
+  .hero-stat-lbl {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: #EBF3FF; }
+  .icon-green { background: #E8F8F0; }
+  .icon-gold { background: #FFF7E0; }
+  .icon-red { background: #FFF0EE; }
+
+  /* ===== CALCULATOR ===== */
+  .input-group {
+    margin-bottom: 16px;
+  }
+  .input-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-prefix {
+    position: absolute;
+    left: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .main-input {
+    width: 100%;
+    padding: 14px 14px 14px 38px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: inherit;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    color: var(--text-primary);
+    background: #FAFAF8;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .main-input:focus { border-color: var(--thai-blue); background: white; }
+  .main-input::-webkit-outer-spin-button,
+  .main-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .quick-amounts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .quick-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    background: #F0F4FF;
+    border: 1px solid #C8D8F8;
+    color: var(--thai-blue);
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .quick-btn:hover, .quick-btn:active {
+    background: var(--thai-blue);
+    color: white;
+    border-color: var(--thai-blue);
+  }
+
+  /* ===== RESULT BOX ===== */
+  .result-box {
+    background: linear-gradient(135deg, #E8F5EF 0%, #F0F9F4 100%);
+    border: 1.5px solid #B8DFC8;
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    margin-top: 8px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .result-row + .result-row {
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .result-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .result-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-green { background: var(--thai-green); }
+  .dot-blue { background: var(--thai-blue); }
+  .dot-gold { background: var(--thai-gold); }
+  .dot-red { background: var(--thai-red); }
+  .result-value {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .val-green { color: var(--thai-green); }
+  .val-blue { color: var(--thai-blue); }
+  .val-gold { color: #CC8800; }
+  .val-red { color: var(--thai-red); }
+
+  .result-total-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid #A8D4B8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .result-total-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .result-total-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--thai-blue);
+  }
+
+  /* ===== ALERT ===== */
+  .alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-warn { background: #FFF8E6; border: 1px solid #F4CE7A; color: #7A5000; }
+  .alert-danger { background: #FFF0EE; border: 1px solid #F4A89A; color: #7A2000; }
+  .alert-info { background: #EEF4FF; border: 1px solid #B0C8F8; color: #0A2A6E; }
+  .alert-success { background: #EDFAF4; border: 1px solid #8EDBB4; color: #0A4A28; }
+  .hidden { display: none; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    background: #EEE8E0;
+    border-radius: 100px;
+    height: 12px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+  .fill-green { background: var(--thai-green); }
+  .fill-gold { background: var(--thai-gold); }
+  .fill-red { background: var(--thai-red); }
+  .fill-blue { background: var(--thai-blue); }
+
+  /* ===== BUDGET TRACKER ===== */
+  .budget-month-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .month-tab {
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+    background: white;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .month-tab.active {
+    background: var(--thai-blue);
+    border-color: var(--thai-blue);
+    color: white;
+  }
+  .month-tab.past {
+    background: #F0F4F8;
+    color: var(--text-muted);
+  }
+  .month-tab.current {
+    border-color: var(--thai-green);
+    color: var(--thai-green);
+  }
+  .month-tab.current.active {
+    background: var(--thai-green);
+    color: white;
+  }
+
+  .budget-detail {
+    background: #F8F5EF;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+  .budget-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .budget-stat {
+    background: white;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .budget-stat-num {
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .budget-stat-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .spend-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .spend-input-row input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .spend-input-row input:focus { border-color: var(--thai-blue); }
+  .spend-input-row input::-webkit-outer-spin-button,
+  .spend-input-row input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .btn-add {
+    padding: 10px 18px;
+    background: var(--thai-blue);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { opacity: 0.88; }
+  .btn-add:active { opacity: 0.75; }
+
+  .history-list {
+    margin-top: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    gap: 8px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-label { color: var(--text-secondary); flex: 1; }
+  .history-you { color: var(--thai-red); font-weight: 600; }
+  .history-gov { color: var(--thai-green); font-weight: 600; }
+  .history-del {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: inherit;
+  }
+  .history-del:hover { color: var(--thai-red); background: #FFF0EE; }
+
+  /* ===== GUIDE ===== */
+  .steps-list { list-style: none; counter-reset: steps; }
+  .step-item {
+    counter-increment: steps;
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    background: var(--thai-blue);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+  }
+  .step-content p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .step-tip {
+    display: inline-block;
+    background: #FFF7E0;
+    color: #7A5000;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-top: 4px;
+  }
+
+  /* ===== FAQ ===== */
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    padding: 16px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .faq-arrow {
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-a {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    padding-bottom: 16px;
+    display: none;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ===== COUNTDOWN ===== */
+  .countdown-wrap {
+    background: var(--thai-blue);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: white;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .countdown-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 8px;
+  }
+  .countdown-numbers {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .countdown-unit {
+    text-align: center;
+  }
+  .countdown-num {
+    display: block;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--thai-gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .countdown-name {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+  }
+  .countdown-sep {
+    font-size: 30px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    align-self: flex-start;
+    padding-top: 4px;
+  }
+  .countdown-bar-wrap {
+    background: rgba(255,255,255,0.15);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .countdown-bar {
+    height: 100%;
+    border-radius: 100px;
+    background: var(--thai-gold);
+    transition: width 0.5s ease;
+  }
+  .countdown-note {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 8px;
+  }
+
+  /* ===== DAILY LIMIT ===== */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .daily-card {
+    background: #F8F5EF;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .daily-num {
+    font-size: 26px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .daily-lbl { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--thai-blue);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 20px;
+  }
+  .footer a { color: rgba(255,255,255,0.8); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 420px) {
+    .main { padding: 16px 12px 60px; }
+    .hero-banner h2 { font-size: 18px; }
+    .result-total-val { font-size: 18px; }
+    .countdown-num { font-size: 30px; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section.active { animation: fadeInUp 0.3s ease; }
+  .result-box { animation: fadeInUp 0.25s ease; }
+
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="logo-flag">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="header-title">ไทยช่วยไทย พลัส</div>
+        <div class="header-subtitle">คำนวณสิทธิ 60/40 ง่ายๆ</div>
+      </div>
+    </div>
+    <div class="header-badge" id="days-left-badge">⏰ กำลังโหลด...</div>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <button class="nav-tab active" onclick="showTab('calc')">🧮 คำนวณ</button>
+      <button class="nav-tab" onclick="showTab('budget')">💰 วงเงินของฉัน</button>
+      <button class="nav-tab" onclick="showTab('guide')">📋 วิธีใช้</button>
+      <button class="nav-tab" onclick="showTab('faq')">❓ คำถาม</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ===== TAB: CALC ===== -->
+  <div class="section active" id="tab-calc">
+
+    <div class="hero-banner">
+      <div class="hero-tag">✨ โครงการ 1 มิ.ย. – 30 ก.ย. 2568</div>
+      <h2>กรอกราคา รู้ทันทีว่าจ่ายเท่าไร</h2>
+      <p>รัฐช่วย 60% คุณจ่ายแค่ 40% ใช้ได้ไม่เกิน 333 บาท/วัน</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-val">1,000</span>
+          <span class="hero-stat-lbl">บาท/เดือน (รัฐ)</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-val">60%</span>
+          <span class="hero-stat-lbl">รัฐช่วยจ่าย</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-val">4</span>
+          <span class="hero-stat-lbl">เดือน (มิ.ย.–ก.ย.)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-blue">🧮</div>
+        คำนวณการจ่ายเงิน
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">ราคาสินค้า / บิลทั้งหมด (บาท)</label>
+        <div class="input-wrap">
+          <span class="input-prefix">฿</span>
+          <input type="number" class="main-input" id="price-input" placeholder="0" min="0" max="9999" oninput="calculate()" inputmode="decimal">
+        </div>
+        <div class="quick-amounts">
+          <button class="quick-btn" onclick="setPrice(50)">฿50</button>
+          <button class="quick-btn" onclick="setPrice(100)">฿100</button>
+          <button class="quick-btn" onclick="setPrice(150)">฿150</button>
+          <button class="quick-btn" onclick="setPrice(200)">฿200</button>
+          <button class="quick-btn" onclick="setPrice(250)">฿250</button>
+          <button class="quick-btn" onclick="setPrice(333)">฿333 (สูงสุด)</button>
+        </div>
+      </div>
+
+      <div id="result-area" class="hidden">
+        <div class="result-box">
+          <div class="result-row">
+            <span class="result-label"><span class="result-dot dot-green"></span> รัฐบาลช่วยจ่าย (60%)</span>
+            <span class="result-value val-green" id="gov-pay">฿0</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label"><span class="result-dot dot-red"></span> คุณจ่ายเอง (40%)</span>
+            <span class="result-value val-red" id="you-pay">฿0</span>
+          </div>
+          <div class="result-total-row">
+            <span class="result-total-label">รวมราคาสินค้า</span>
+            <span class="result-total-val" id="total-price">฿0</span>
+          </div>
+        </div>
+
+        <div class="alert alert-warn hidden" id="warn-daily">
+          <span class="alert-icon">⚠️</span>
+          <span>เกินวงเงินต่อวัน! ใช้สิทธิได้สูงสุด <strong>333 บาท/วัน</strong> (รัฐช่วยได้สูงสุด 200 บาท/วัน) ส่วนเกินต้องจ่ายเองทั้งหมด</span>
+        </div>
+        <div class="alert alert-info hidden" id="info-split">
+          <span class="alert-icon">ℹ️</span>
+          <span>ราคาเกิน 333 บาท — 333 บาทแรกใช้สิทธิได้ ส่วนที่เกินกว่านั้นจ่ายเองทั้งหมด</span>
+        </div>
+        <div class="alert alert-success hidden" id="info-ok">
+          <span class="alert-icon">✅</span>
+          <span>อยู่ในวงเงินต่อวัน ใช้สิทธิได้เต็มที่</span>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top: 16px;">
+        <span class="alert-icon">💡</span>
+        <span>สิทธิวงเงินต่อวันรีเซ็ตทุกวันเที่ยงคืน และวงเงินรายเดือนตัดทิ้งหากใช้ไม่หมดภายในสิ้นเดือน</span>
+      </div>
+    </div>
+
+    <!-- Daily limit card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-gold">📅</div>
+        วงเงินรายวันวันนี้
+      </div>
+      <div class="daily-grid">
+        <div class="daily-card">
+          <span class="daily-num" style="color: var(--thai-blue);">333</span>
+          <span class="daily-lbl">บาท/วัน (รวมจ่ายเอง)</span>
+        </div>
+        <div class="daily-card">
+          <span class="daily-num" style="color: var(--thai-green);">200</span>
+          <span class="daily-lbl">บาท/วัน (รัฐช่วย)</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill fill-gold" id="daily-progress" style="width: 0%"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+        <span>฿0</span>
+        <span id="daily-used-label">ใส่ราคาสินค้าเพื่อดูข้อมูล</span>
+        <span>฿333</span>
+      </div>
+    </div>
+
+  </div><!-- /tab-calc -->
+
+  <!-- ===== TAB: BUDGET ===== -->
+  <div class="section" id="tab-budget">
+
+    <div class="countdown-wrap" id="countdown-wrap">
+      <div class="countdown-label">⏳ โครงการสิ้นสุดใน</div>
+      <div class="countdown-numbers">
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-days">--</span>
+          <span class="countdown-name">วัน</span>
+        </div>
+        <span class="countdown-sep">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-hours">--</span>
+          <span class="countdown-name">ชั่วโมง</span>
+        </div>
+        <span class="countdown-sep">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-num" id="cd-mins">--</span>
+          <span class="countdown-name">นาที</span>
+        </div>
+      </div>
+      <div class="countdown-bar-wrap">
+        <div class="countdown-bar" id="countdown-bar" style="width: 50%"></div>
+      </div>
+      <div class="countdown-note" id="countdown-note">ระยะเวลาโครงการ: 1 มิ.ย. – 30 ก.ย. 2568</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-green">💰</div>
+        วงเงินรายเดือน (รัฐให้ 1,000 บาท/เดือน)
+      </div>
+      <div class="budget-month-tabs">
+        <button class="month-tab" id="mtab-0" onclick="setMonth(0)">มิ.ย.</button>
+        <button class="month-tab" id="mtab-1" onclick="setMonth(1)">ก.ค.</button>
+        <button class="month-tab" id="mtab-2" onclick="setMonth(2)">ส.ค.</button>
+        <button class="month-tab" id="mtab-3" onclick="setMonth(3)">ก.ย.</button>
+      </div>
+
+      <div class="budget-detail">
+        <div class="budget-stat-row">
+          <div class="budget-stat">
+            <span class="budget-stat-num" id="bs-used" style="color: var(--thai-red);">฿0</span>
+            <span class="budget-stat-lbl">ใช้ไปแล้ว (รัฐจ่าย)</span>
+          </div>
+          <div class="budget-stat">
+            <span class="budget-stat-num" id="bs-left" style="color: var(--thai-green);">฿1,000</span>
+            <span class="budget-stat-lbl">คงเหลือ (รัฐ)</span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="month-progress" style="width: 0%; background: var(--thai-green);"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px; margin-bottom: 12px;">
+          <span>฿0</span>
+          <span id="progress-pct">ใช้ไป 0%</span>
+          <span>฿1,000</span>
+        </div>
+
+        <div id="warn-near-limit" class="alert alert-warn hidden">
+          <span class="alert-icon">⚠️</span>
+          <span>เหลือวงเงินน้อยแล้ว รีบใช้ก่อนสิ้นเดือน ไม่งั้นถูกตัดทิ้ง!</span>
+        </div>
+        <div id="info-month-end" class="alert alert-danger hidden">
+          <span class="alert-icon">🚨</span>
+          <span>วงเงินหมดแล้วสำหรับเดือนนี้</span>
+        </div>
+
+        <div class="spend-input-row">
+          <input type="number" id="spend-input" placeholder="฿ ราคาสินค้าที่ซื้อ" min="1" inputmode="decimal">
+          <button class="btn-add" onclick="addSpend()">+ บันทึก</button>
+        </div>
+
+        <div class="history-list" id="history-list">
+          <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px 0;">
+            ยังไม่มีรายการ — กรอกราคาสินค้าที่ซื้อไปแล้ว
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">
+      <span class="alert-icon">📌</span>
+      <span>วงเงินที่เหลือในแต่ละเดือน <strong>ไม่สะสมข้ามเดือน</strong> — หากใช้ไม่หมดจะถูกตัดทิ้งทันทีในสิ้นเดือน</span>
+    </div>
+
+  </div><!-- /tab-budget -->
+
+  <!-- ===== TAB: GUIDE ===== -->
+  <div class="section" id="tab-guide">
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-blue">📱</div>
+        วิธีใช้สิทธิ ทีละขั้นตอน
+      </div>
+      <ul class="steps-list">
+        <li class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>อัปเดตแอปเป๋าตัง</h4>
+            <p>เปิด App Store หรือ Google Play แล้วอัปเดตแอป <strong>"เป๋าตัง"</strong> ให้เป็นเวอร์ชันล่าสุด</p>
+            <span class="step-tip">💡 ถ้าไม่รู้วิธีอัปเดต ขอให้ลูกหลานช่วย</span>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>กดยอมรับเงื่อนไข</h4>
+            <p>เข้าเมนู <strong>G Wallet</strong> แล้วกดที่แบนเนอร์ <strong>"ไทยช่วยไทย พลัส (60/40)"</strong> เพื่อกดยอมรับเงื่อนไขโครงการ</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>เติมเงินเข้า G Wallet</h4>
+            <p>ต้องมีเงินใน G Wallet ก่อน เพราะต้องร่วมจ่าย 40% ด้วยตัวเอง</p>
+            <span class="step-tip">💡 หากซื้อของ 333 บาท ต้องมีเงินอย่างน้อย 133 บาทในกระเป๋า</span>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>สแกน QR Code ที่ร้านค้า</h4>
+            <p>สแกน QR Code ของร้านค้าที่เข้าร่วมโครงการ — <strong>ต้องซื้อสินค้าแบบพบหน้า</strong> (face-to-face) เท่านั้น ไม่รองรับออนไลน์</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>ยืนยันการชำระเงิน</h4>
+            <p>แอปจะแสดงรายละเอียดว่ารัฐช่วยเท่าไร คุณจ่ายเท่าไร กด <strong>ยืนยัน</strong> เพื่อชำระเงิน</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-red">📌</div>
+        เงื่อนไขสำคัญที่ต้องรู้
+      </div>
+      <div class="alert alert-info" style="margin-bottom: 10px;">
+        <span class="alert-icon">📅</span>
+        <span>ระยะเวลาโครงการ: <strong>1 มิ.ย. – 30 ก.ย. 2568</strong> (4 เดือน)</span>
+      </div>
+      <div class="alert alert-warn" style="margin-bottom: 10px;">
+        <span class="alert-icon">⚡</span>
+        <span>วงเงินต่อวันสูงสุด <strong>333 บาท</strong> (รัฐช่วย 200 บาท / ตัวเองจ่าย 133 บาท)</span>
+      </div>
+      <div class="alert alert-warn" style="margin-bottom: 10px;">
+        <span class="alert-icon">🚫</span>
+        <span>วงเงินรายเดือนที่ไม่ได้ใช้ <strong>ถูกตัดทันที</strong> ไม่สะสมข้ามเดือน</span>
+      </div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🏪</span>
+        <span>ใช้ได้เฉพาะ <strong>ร้านค้าที่เข้าร่วมโครงการ</strong> และต้องซื้อแบบพบหน้าเท่านั้น</span>
+      </div>
+    </div>
+
+  </div><!-- /tab-guide -->
+
+  <!-- ===== TAB: FAQ ===== -->
+  <div class="section" id="tab-faq">
+
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-icon icon-blue">❓</div>
+        คำถามที่พบบ่อย
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ใครมีสิทธิใช้โครงการนี้บ้าง?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">ประชาชนไทยที่มีบัตรประชาชนและมีแอปเป๋าตัง สามารถลงทะเบียนและกดยอมรับเงื่อนไขในแอปได้เลย ไม่ต้องผ่านขั้นตอนซับซ้อน</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ถ้าใช้ไม่หมด 1,000 บาทในเดือนนี้ เงินจะหายไปไหม?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">ใช่ — วงเงินที่รัฐให้แต่ละเดือน หากใช้ไม่ครบจะถูกตัดทิ้งทันทีในสิ้นเดือนนั้น ไม่สามารถสะสมไปใช้เดือนถัดไปได้ ดังนั้นควรวางแผนใช้จ่ายให้ครบทุกเดือน</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ร้านค้าไหนเข้าร่วมโครงการบ้าง?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">ร้านค้าที่ลงทะเบียนรับชำระเงินผ่านแอปเป๋าตังของ ธ.ก.ส. และมีสัญลักษณ์ QR Code สำหรับโครงการนี้ สามารถสังเกตป้ายหน้าร้านหรือถามเจ้าของร้านได้เลย</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ซื้อออนไลน์ได้ไหม?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">ไม่ได้ — โครงการกำหนดให้ซื้อแบบพบหน้า (face-to-face) เท่านั้น ต้องสแกน QR Code ที่ร้านค้าโดยตรง</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          วันหนึ่งซื้อได้สูงสุดเท่าไร?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">สามารถใช้สิทธิได้สูงสุด 333 บาทต่อวัน (รัฐช่วยจ่าย 200 บาท / คุณจ่ายเอง 133 บาท) ถ้าราคาสินค้าเกิน 333 บาท ส่วนที่เกินต้องจ่ายเองทั้งหมด วงเงินต่อวันจะรีเซ็ตใหม่ทุกเที่ยงคืน</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ถ้าไม่มีสมาร์ทโฟนจะทำอย่างไร?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">โครงการนี้ต้องใช้แอปเป๋าตัง ถ้าไม่มีสมาร์ทโฟน แนะนำให้ขอความช่วยเหลือจากลูกหลาน หรือสอบถามเพิ่มเติมที่ ธ.ก.ส. สาขาใกล้บ้าน</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ถ้าลืมกดยอมรับเงื่อนไขในแอปจะใช้สิทธิได้ไหม?
+          <span class="faq-arrow">▾</span>
+        </button>
+        <div class="faq-a">ไม่ได้ — ต้องกดยอมรับเงื่อนไขในแอปเป๋าตังก่อนทุกครั้ง ถ้ายังไม่ได้กด ให้เปิดแอปแล้วไปที่ G Wallet จะเห็นแบนเนอร์โครงการรออยู่</div>
+      </div>
+
+    </div>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">📞</span>
+      <span>มีคำถามเพิ่มเติม ติดต่อ ธ.ก.ส. สายด่วน <strong>02-555-0555</strong> หรือสาขาใกล้บ้าน</span>
+    </div>
+
+  </div><!-- /tab-faq -->
+
+</main>
+
+<footer class="footer">
+  <div>ไทยช่วยไทย พลัส (60/40) — เว็บช่วยคำนวณ ไม่ใช่เว็บทางการ</div>
+  <div>ข้อมูลอ้างอิงจากมาตรการรัฐบาล ระยะเวลา 1 มิ.ย. – 30 ก.ย. 2568</div>
+</footer>
+
+<script>
+const MONTHLY_GOV = 1000;
+const DAILY_MAX_TOTAL = 333;
+const DAILY_MAX_GOV = 200;
+
+// ===== TABS =====
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const idx = ['calc','budget','guide','faq'].indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+
+// ===== CALCULATOR =====
+function setPrice(val) {
+  document.getElementById('price-input').value = val;
+  calculate();
+}
+
+function fmt(n) {
+  return '฿' + Math.round(n).toLocaleString('th-TH');
+}
+
+function calculate() {
+  const raw = parseFloat(document.getElementById('price-input').value) || 0;
+  const resultArea = document.getElementById('result-area');
+  const warnDaily = document.getElementById('warn-daily');
+  const infoSplit = document.getElementById('info-split');
+  const infoOk = document.getElementById('info-ok');
+  const dailyProgress = document.getElementById('daily-progress');
+  const dailyUsedLabel = document.getElementById('daily-used-label');
+
+  if (raw <= 0) {
+    resultArea.classList.add('hidden');
+    return;
+  }
+
+  resultArea.classList.remove('hidden');
+  warnDaily.classList.add('hidden');
+  infoSplit.classList.add('hidden');
+  infoOk.classList.add('hidden');
+
+  let govPay, youPay;
+
+  if (raw <= DAILY_MAX_TOTAL) {
+    govPay = raw * 0.6;
+    youPay = raw * 0.4;
+    infoOk.classList.remove('hidden');
+  } else {
+    govPay = DAILY_MAX_GOV;
+    youPay = raw - govPay;
+    infoSplit.classList.remove('hidden');
+  }
+
+  if (raw > DAILY_MAX_TOTAL) {
+    warnDaily.classList.remove('hidden');
+  }
+
+  document.getElementById('gov-pay').textContent = fmt(govPay);
+  document.getElementById('you-pay').textContent = fmt(youPay);
+  document.getElementById('total-price').textContent = fmt(raw);
+
+  const pct = Math.min((raw / DAILY_MAX_TOTAL) * 100, 100);
+  dailyProgress.style.width = pct + '%';
+  dailyProgress.style.background = raw > DAILY_MAX_TOTAL ? 'var(--thai-red)' : raw > 250 ? 'var(--thai-gold)' : 'var(--thai-green)';
+
+  const govUsed = Math.min(govPay, DAILY_MAX_GOV);
+  dailyUsedLabel.textContent = 'รัฐช่วย ' + fmt(govUsed) + ' จากสูงสุด ฿200';
+}
+
+// ===== BUDGET TRACKER =====
+let currentMonth = 0;
+const monthData = JSON.parse(localStorage.getItem('tct_months') || '[[],[],[],[]]');
+const MONTHS = ['มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
+
+function getMonthIndex() {
+  const now = new Date();
+  const m = now.getMonth(); // 5=Jun, 6=Jul, 7=Aug, 8=Sep
+  return Math.max(0, Math.min(3, m - 5));
+}
+
+function setMonth(idx) {
+  currentMonth = idx;
+  document.querySelectorAll('.month-tab').forEach((t, i) => {
+    t.classList.remove('active','current','past');
+    const mi = getMonthIndex();
+    if (i < mi) t.classList.add('past');
+    else if (i === mi) t.classList.add('current');
+    if (i === idx) t.classList.add('active');
+  });
+  renderBudget();
+}
+
+function renderBudget() {
+  const history = monthData[currentMonth];
+  const usedGov = history.reduce((a, b) => a + b.gov, 0);
+  const leftGov = Math.max(0, MONTHLY_GOV - usedGov);
+  const pct = Math.min((usedGov / MONTHLY_GOV) * 100, 100);
+
+  document.getElementById('bs-used').textContent = fmt(usedGov);
+  document.getElementById('bs-left').textContent = fmt(leftGov);
+  document.getElementById('progress-pct').textContent = 'ใช้ไป ' + Math.round(pct) + '%';
+
+  const bar = document.getElementById('month-progress');
+  bar.style.width = pct + '%';
+  bar.style.background = pct >= 100 ? 'var(--thai-red)' : pct >= 80 ? 'var(--thai-gold)' : 'var(--thai-green)';
+
+  document.getElementById('warn-near-limit').classList.toggle('hidden', leftGov > 200 || leftGov === 0);
+  document.getElementById('info-month-end').classList.toggle('hidden', leftGov > 0);
+
+  const list = document.getElementById('history-list');
+  if (history.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0;">ยังไม่มีรายการ — กรอกราคาสินค้าที่ซื้อไปแล้ว</div>';
+    return;
+  }
+  list.innerHTML = history.slice().reverse().map((item, ri) => {
+    const i = history.length - 1 - ri;
+    return `<div class="history-item">
+      <span class="history-label">${MONTHS[currentMonth]} รายการที่ ${i+1}</span>
+      <span class="history-gov">รัฐ: ${fmt(item.gov)}</span>
+      <span class="history-you">คุณ: ${fmt(item.you)}</span>
+      <button class="history-del" onclick="deleteSpend(${i})" title="ลบ">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addSpend() {
+  const raw = parseFloat(document.getElementById('spend-input').value) || 0;
+  if (raw <= 0) return;
+
+  const history = monthData[currentMonth];
+  const usedGov = history.reduce((a, b) => a + b.gov, 0);
+  const leftGov = MONTHLY_GOV - usedGov;
+
+  let govPay = Math.min(raw * 0.6, DAILY_MAX_GOV);
+  govPay = Math.min(govPay, leftGov);
+  const youPay = raw - govPay;
+
+  monthData[currentMonth].push({ gov: govPay, you: youPay, total: raw });
+  localStorage.setItem('tct_months', JSON.stringify(monthData));
+  document.getElementById('spend-input').value = '';
+  renderBudget();
+}
+
+function deleteSpend(idx) {
+  monthData[currentMonth].splice(idx, 1);
+  localStorage.setItem('tct_months', JSON.stringify(monthData));
+  renderBudget();
+}
+
+// ===== COUNTDOWN =====
+function updateCountdown() {
+  const end = new Date('2025-09-30T23:59:59+07:00');
+  const start = new Date('2025-06-01T00:00:00+07:00');
+  const now = new Date();
+  const diff = end - now;
+
+  if (diff <= 0) {
+    document.getElementById('cd-days').textContent = '0';
+    document.getElementById('cd-hours').textContent = '00';
+    document.getElementById('cd-mins').textContent = '00';
+    document.getElementById('countdown-note').textContent = 'โครงการสิ้นสุดแล้ว';
+    document.getElementById('days-left-badge').textContent = '⏰ สิ้นสุดแล้ว';
+    return;
+  }
+
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+
+  document.getElementById('cd-days').textContent = days;
+  document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+  document.getElementById('days-left-badge').textContent = '⏰ เหลือ ' + days + ' วัน';
+
+  const total = end - start;
+  const used = now - start;
+  const pct = Math.max(0, Math.min(100, (used / total) * 100));
+  document.getElementById('countdown-bar').style.width = pct + '%';
+}
+
+// ===== FAQ =====
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  item.classList.toggle('open');
+}
+
+// ===== INIT =====
+window.addEventListener('load', function() {
+  const mi = getMonthIndex();
+  setMonth(mi);
+  updateCountdown();
+  setInterval(updateCountdown, 30000);
+});
+</script>
+</body>
+</html>
